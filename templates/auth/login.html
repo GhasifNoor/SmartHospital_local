@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block public %}
+<div class="auth-wrap">
+  <div class="card">
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to book and manage your appointments</p>
+    <form method="post" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ request.form.email }}" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Your password" required>
+      </div>
+      <button class="btn btn-block" type="submit">Login</button>
+    </form>
+    <p class="small muted" style="text-align:center;margin-top:1rem">
+      New patient? <a href="{{ url_for('auth.register') }}">Create an account</a>
+    </p>
+    <div class="demo-box">
+      <b>Demo accounts</b> (from 03_seed_data.sql)<br>
+      Patient: patient@hms.com / patient123<br>
+      Admin: admin@hms.com / admin123
+    </div>
+  </div>
+</div>
+{% endblock %}

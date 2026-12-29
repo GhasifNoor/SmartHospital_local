@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% set active_page = 'user.doctors' %}
+{% block title %}{{ doctor.full_name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('user.doctors') }}">&larr; Back to doctors</a></p>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="doctor-top" style="margin-bottom:1rem">
+      <div class="avatar">{{ doctor.full_name.replace('Dr. ', '')[:1] }}{{ doctor.full_name.split()[-1][:1] }}</div>
+      <div>
+        <h1 style="margin:0">{{ doctor.full_name }}</h1>
+        <span class="tag">{{ doctor.department_name }}</span>
+        {% if rating %}<span class="stars">&#9733;</span> <b>{{ rating }}</b> <span class="muted small">/ 5</span>{% endif %}
+      </div>
+    </div>
+    <dl class="info-list">
+      <dt>Qualification</dt><dd>{{ doctor.qualification }}</dd>
+      <dt>Experience</dt><dd>{{ doctor.experience_years }} years</dd>
+      <dt>Consultation fee</dt><dd>{{ doctor.consultation_fee|money }}</dd>
+      <dt>Room</dt><dd>{{ doctor.room_no or '-' }}</dd>
+      <dt>Contact</dt><dd>{{ doctor.phone or '-' }}</dd>
+    </dl>
+    <p class="muted small" style="margin-top:1rem">{{ doctor.department_description }}</p>
+    {% if doctor.status == 'ACTIVE' %}
+      <a class="btn" href="{{ url_for('user.book', doctor_id=doctor.doctor_id) }}">Book appointment</a>
+    {% else %}
+      <p class="flash flash-warning">This doctor is not taking appointments at the moment.</p>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Weekly schedule</h2>
+      <table>
+        <thead><tr><th>Day</th><th>Timing</th></tr></thead>
+        <tbody>
+          {% for s in schedule %}
+            <tr><td>{{ day_names[s.day_of_week] }}</td><td>{{ s.start_time }} – {{ s.end_time }}</td></tr>
+          {% else %}
+            <tr><td colspan="2" class="muted">No schedule set.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Patient reviews</h2>
+      {% for r in reviews %}
+        <div style="border-bottom:1px solid var(--border);padding:.5rem 0">
+          <span class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+          <b class="small">{{ r.patient_name.split()[0] }}</b>
+          <span class="muted small">· {{ r.created_at|date }}</span>
+          <p class="small" style="margin:.2rem 0 0">{{ r.comments }}</p>
+        </div>
+      {% else %}
+        <p class="muted">No reviews yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

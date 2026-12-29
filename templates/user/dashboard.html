@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% set active_page = 'user.dashboard' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Hello, {{ patient.full_name.split()[0] }}</h1>
+    <p>Here is a summary of your health visits.</p>
+  </div>
+  <a class="btn" href="{{ url_for('user.doctors') }}">+ Book appointment</a>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:1.25rem">
+  <div class="card stat"><div class="value">{{ stats.total }}</div><div class="label">Total appointments</div></div>
+  <div class="card stat warn"><div class="value">{{ stats.pending }}</div><div class="label">Pending approval</div></div>
+  <div class="card stat"><div class="value">{{ stats.approved }}</div><div class="label">Approved</div></div>
+  <div class="card stat"><div class="value">{{ stats.completed }}</div><div class="label">Completed visits</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Upcoming appointments</h2>
+      <a class="small" href="{{ url_for('user.appointments') }}">View all</a></div>
+    {% if upcoming %}
+      <table>
+        <thead><tr><th>Date</th><th>Doctor</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for a in upcoming %}
+          <tr>
+            <td>{{ a.appt_date|date }}<br><span class="muted small">{{ a.time_slot }} · Room {{ a.room_no }}</span></td>
+            <td>{{ a.doctor_name }}<br><span class="muted small">{{ a.department_name }}</span></td>
+            <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty">No upcoming appointments.<br>
+        <a href="{{ url_for('user.doctors') }}">Find a doctor</a></div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>AI Symptom Checker</h2>
+      {% if last_check %}
+        <p class="muted small">Last check on {{ last_check.created_at|date }}</p>
+        <p>Suggested department: <b>{{ last_check.predicted_department }}</b>
+           ({{ last_check.confidence }}% confidence)</p>
+      {% else %}
+        <p class="muted">Not sure which specialist to see? Select your symptoms and let the AI model suggest a department.</p>
+      {% endif %}
+      <a class="btn btn-outline btn-sm" href="{{ url_for('user.symptom_checker') }}">Check symptoms</a>
+    </div>
+    {% if feedback_due %}
+    <div class="card">
+      <h2>Rate your visit</h2>
+      <p class="muted">You have {{ feedback_due }} completed appointment(s) waiting for feedback.</p>
+      <a class="btn btn-sm" href="{{ url_for('user.feedback') }}">Give feedback</a>
+    </div>
+    {% endif %}
+    <div class="card">
+      <h2>My details</h2>
+      <dl class="info-list">
+        <dt>Blood group</dt><dd>{{ patient.blood_group or '-' }}</dd>
+        <dt>Phone</dt><dd>{{ patient.phone or '-' }}</dd>
+        <dt>Emergency</dt><dd>{{ patient.emergency_contact or '-' }}</dd>
+      </dl>
+      <a class="small" href="{{ url_for('user.profile') }}">Edit profile</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set active_page = 'user.doctors' %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('user.doctor_detail', doctor_id=doctor.doctor_id) }}">&larr; Back to doctor profile</a></p>
+<div class="page-head"><div><h1>Book Appointment</h1>
+  <p>{{ doctor.full_name }} · {{ doctor.department_name }} · Fee {{ doctor.consultation_fee|money }}</p></div></div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <form method="post">
+      <div class="field">
+        <label for="booking-date">1. Choose a date</label>
+        <input type="date" id="booking-date" name="date" min="{{ min_date }}" max="{{ max_date }}"
+               value="{{ selected_date.isoformat() if selected_date }}" required>
+        <p class="muted small" style="margin-top:.3rem">You can book up to 30 days ahead.</p>
+      </div>
+
+      {% if selected_date %}
+        <label>2. Choose a time slot for {{ selected_date|date('%A, %d %b %Y') }}</label>
+        {% if slots %}
+          <div class="slots">
+            {% for s in slots %}
+              <label class="slot {{ '' if s.free else 'taken' }}">
+                <input type="radio" name="slot" value="{{ s.time }}" {{ 'disabled' if not s.free }}>
+                <span>{{ s.time }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <div class="field">
+            <label for="reason">3. Reason for visit (optional)</label>
+            <textarea id="reason" name="reason" maxlength="300" placeholder="Briefly describe your problem"></textarea>
+          </div>
+          <button class="btn" type="submit">Confirm booking</button>
+        {% else %}
+          <div class="flash flash-warning">The doctor is not available on this day. Please pick a day from the schedule.</div>
+        {% endif %}
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Doctor's schedule</h2>
+    <table>
+      <thead><tr><th>Day</th><th>Timing</th></tr></thead>
+      <tbody>
+        {% for s in schedule %}
+          <tr><td>{{ day_names[s.day_of_week] }}</td><td>{{ s.start_time }} – {{ s.end_time }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted small" style="margin-top:1rem">Grey slots are already booked. Your request will show as
+      <span class="badge badge-PENDING">PENDING</span> until the hospital approves it.</p>
+  </div>
+</div>
+{% endblock %}

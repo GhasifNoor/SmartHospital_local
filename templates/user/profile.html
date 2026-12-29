@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% set active_page = 'user.profile' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Profile</h1><p>Keep your details up to date for the hospital records.</p></div></div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Personal details</h2>
+    <form method="post">
+      <input type="hidden" name="action" value="profile">
+      <div class="field">
+        <label for="full_name">Full name</label>
+        <input id="full_name" name="full_name" value="{{ patient.full_name }}" required>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Email (login)</label>
+          <input value="{{ patient.email }}" disabled>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" value="{{ patient.phone or '' }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender">
+            {% for g in ['MALE', 'FEMALE', 'OTHER'] %}
+              <option value="{{ g }}" {{ 'selected' if patient.gender == g }}>{{ g|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="dob">Date of birth</label>
+          <input type="date" id="dob" name="dob" value="{{ patient.date_of_birth|date('%Y-%m-%d') if patient.date_of_birth }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="blood_group">Blood group</label>
+          <select id="blood_group" name="blood_group">
+            <option value="">Not known</option>
+            {% for b in blood_groups %}
+              <option {{ 'selected' if patient.blood_group == b }}>{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="emergency_contact">Emergency contact</label>
+          <input id="emergency_contact" name="emergency_contact" value="{{ patient.emergency_contact or '' }}">
+        </div>
+      </div>
+      <div class="field">
+        <label for="address">Address</label>
+        <textarea id="address" name="address">{{ patient.address or '' }}</textarea>
+      </div>
+      <button class="btn" type="submit">Save changes</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Change password</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="password">
+        <div class="field">
+          <label for="current_password">Current password</label>
+          <input type="password" id="current_password" name="current_password" required>
+        </div>
+        <div class="field">
+          <label for="new_password">New password</label>
+          <input type="password" id="new_password" name="new_password" required>
+        </div>
+        <button class="btn btn-outline" type="submit">Update password</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Account</h2>
+      <dl class="info-list">
+        <dt>Patient ID</dt><dd>#{{ patient.patient_id }}</dd>
+        <dt>Member since</dt><dd>{{ patient.created_at|date }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

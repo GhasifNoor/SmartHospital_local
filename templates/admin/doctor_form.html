@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set active_page = 'admin.doctors' %}
+{% block title %}{{ 'Edit' if doctor else 'Add' }} Doctor{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin.doctors') }}">&larr; Back to doctors</a></p>
+<div class="page-head"><div><h1>{{ 'Edit doctor' if doctor and doctor.doctor_id else 'Add new doctor' }}</h1>
+  <p>Doctor details and weekly working schedule.</p></div></div>
+
+{% set d = doctor or {} %}
+{% set working_days = schedule|map(attribute='day_of_week')|list %}
+<form method="post" class="grid grid-2">
+  <div class="card">
+    <h2>Doctor details</h2>
+    <div class="field"><label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" value="{{ d.full_name or '' }}" placeholder="Dr. Full Name" required></div>
+    <div class="form-row">
+      <div class="field"><label for="department_id">Department</label>
+        <select id="department_id" name="department_id" required>
+          {% for dep in departments %}
+            <option value="{{ dep.department_id }}" {{ 'selected' if d.department_id == dep.department_id }}>{{ dep.name }}</option>
+          {% endfor %}
+        </select></div>
+      <div class="field"><label for="status">Status</label>
+        <select id="status" name="status">
+          {% for s in ['ACTIVE', 'INACTIVE'] %}<option {{ 'selected' if d.status == s }}>{{ s }}</option>{% endfor %}
+        </select></div>
+    </div>
+    <div class="field"><label for="qualification">Qualification</label>
+      <input id="qualification" name="qualification" value="{{ d.qualification or '' }}" placeholder="MBBS, FCPS" required></div>
+    <div class="form-row">
+      <div class="field"><label for="experience_years">Experience (years)</label>
+        <input type="number" min="0" max="60" id="experience_years" name="experience_years" value="{{ d.experience_years or 0 }}"></div>
+      <div class="field"><label for="consultation_fee">Consultation fee (Rs.)</label>
+        <input type="number" min="1" step="50" id="consultation_fee" name="consultation_fee" value="{{ d.consultation_fee or '' }}" required></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ d.email or '' }}"></div>
+      <div class="field"><label for="phone">Phone</label>
+        <input id="phone" name="phone" value="{{ d.phone or '' }}"></div>
+    </div>
+    <div class="field"><label for="room_no">Room number</label>
+      <input id="room_no" name="room_no" value="{{ d.room_no or '' }}" placeholder="e.g. C-101"></div>
+  </div>
+
+  <div class="card">
+    <h2>Weekly schedule</h2>
+    <label>Working days</label>
+    <div class="symptom-grid">
+      {% for code in day_codes %}
+        <label class="check"><input type="checkbox" name="days" value="{{ code }}" {{ 'checked' if code in working_days }}> {{ day_names[code] }}</label>
+      {% endfor %}
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="start_time">Start time</label>
+        <input type="time" id="start_time" name="start_time" value="{{ schedule[0].start_time if schedule else '09:00' }}" required></div>
+      <div class="field"><label for="end_time">End time</label>
+        <input type="time" id="end_time" name="end_time" value="{{ schedule[0].end_time if schedule else '13:00' }}" required></div>
+    </div>
+    <p class="muted small">Patients will see 30-minute slots between these times on the selected days.</p>
+    <button class="btn" type="submit">Save doctor</button>
+    <a class="btn btn-light" href="{{ url_for('admin.doctors') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

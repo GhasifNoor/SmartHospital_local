@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set active_page = 'admin.feedback' %}
+{% block title %}Feedback Moderation{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Feedback Moderation</h1><p>Hidden feedback is not shown on doctor profiles or counted in ratings.</p></div></div>
+
+<div class="filters">
+  {% for s in [None, 'VISIBLE', 'HIDDEN'] %}
+    <a class="btn btn-sm {{ '' if status == s else 'btn-light' }}" href="{{ url_for('admin.feedback', status=s) }}">{{ s|title if s else 'All' }}</a>
+  {% endfor %}
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Rating</th><th>Comment</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for f in feedback %}
+      <tr>
+        <td><span class="stars">{{ '★' * f.rating }}{{ '☆' * (5 - f.rating) }}</span></td>
+        <td class="small" style="max-width:300px">{{ f.comments or '-' }}<br><span class="muted">{{ f.ref_no }}</span></td>
+        <td>{{ f.patient_name }}</td>
+        <td>{{ f.doctor_name }}<br><span class="muted small">{{ f.department_name }}</span></td>
+        <td class="small nowrap">{{ f.created_at|date }}</td>
+        <td><span class="badge badge-{{ f.status }}">{{ f.status }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('admin.feedback_action', feedback_id=f.feedback_id) }}" class="actions"
+                data-confirm="Apply this action to the feedback?">
+            {% if f.status == 'VISIBLE' %}
+              <button class="btn btn-light btn-sm" name="action" value="HIDDEN">Hide</button>
+            {% else %}
+              <button class="btn btn-outline btn-sm" name="action" value="VISIBLE">Show</button>
+            {% endif %}
+            <button class="btn btn-danger btn-sm" name="action" value="delete">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No feedback yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

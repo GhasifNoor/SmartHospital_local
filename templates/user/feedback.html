@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set active_page = 'user.feedback' %}
+{% block title %}Feedback{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Feedback &amp; Ratings</h1><p>Rate doctors after a completed visit.</p></div></div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Give feedback</h2>
+    {% if pending %}
+    <form method="post">
+      <div class="field">
+        <label for="appointment_id">Completed appointment</label>
+        <select id="appointment_id" name="appointment_id" required>
+          {% for a in pending %}
+            <option value="{{ a.appointment_id }}">{{ a.ref_no }} – {{ a.doctor_name }} ({{ a.appt_date|date }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="rating">Rating</label>
+        <select id="rating" name="rating" required>
+          {% for r in range(5, 0, -1) %}
+            <option value="{{ r }}">{{ '★' * r }} ({{ r }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="comments">Comments</label>
+        <textarea id="comments" name="comments" maxlength="500" placeholder="How was your experience?"></textarea>
+      </div>
+      <button class="btn" type="submit">Submit feedback</button>
+    </form>
+    {% else %}
+      <div class="empty">No completed appointments are waiting for feedback.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>My reviews</h2>
+    {% for f in given %}
+      <div style="border-bottom:1px solid var(--border);padding:.55rem 0">
+        <span class="stars">{{ '★' * f.rating }}{{ '☆' * (5 - f.rating) }}</span>
+        <b>{{ f.doctor_name }}</b> <span class="muted small">· {{ f.ref_no }} · {{ f.created_at|date }}</span>
+        <p class="small" style="margin:.2rem 0 0">{{ f.comments or '' }}</p>
+      </div>
+    {% else %}
+      <p class="muted">You have not reviewed any visit yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

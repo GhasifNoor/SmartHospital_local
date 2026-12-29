@@ -1,0 +1,7 @@
+.env
+wallet/
+*.zip
+*.pem
+tnsnames.ora
+__pycache__/
+.venv/

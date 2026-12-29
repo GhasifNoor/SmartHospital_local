@@ -1,0 +1,8 @@
+Flask>=3.0
+oracledb>=2.0
+scikit-learn==1.9.1
+numpy
+joblib
+pandas>=2.0
+python-dotenv
+gunicorn

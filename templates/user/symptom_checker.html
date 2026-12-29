@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% set active_page = 'user.symptom_checker' %}
+{% block title %}AI Symptom Checker{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>AI Symptom Checker</h1>
+  <p>Select your symptoms. A trained Naive Bayes model suggests which department to visit.</p></div></div>
+
+{% if results %}
+<div class="grid grid-2">
+  <div class="card result-best">
+    <p class="muted small" style="margin:0">Recommended department</p>
+    <h1 style="color:var(--primary-dark)">{{ results[0].department }}</h1>
+    <div class="bar"><span style="width: {{ results[0].confidence }}%"></span></div>
+    <p class="small" style="margin-top:.4rem"><b>{{ results[0].confidence }}%</b> confidence</p>
+    <p class="small muted">Other possibilities:</p>
+    {% for r in results[1:] %}
+      <div style="display:flex;justify-content:space-between" class="small"><span>{{ r.department }}</span><span>{{ r.confidence }}%</span></div>
+      <div class="bar alt" style="margin-bottom:.5rem"><span style="width: {{ r.confidence }}%"></span></div>
+    {% endfor %}
+    <p class="disclaimer">This is guidance for choosing a department, not a medical diagnosis.
+      In an emergency go to the hospital's emergency department.</p>
+  </div>
+  <div class="card">
+    <h2>{{ results[0].department }} doctors</h2>
+    {% for d in doctors %}
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding:.55rem 0">
+        <div><b>{{ d.full_name }}</b><br><span class="muted small">{{ d.qualification }} · {{ d.consultation_fee|money }}</span></div>
+        <a class="btn btn-sm" href="{{ url_for('user.book', doctor_id=d.doctor_id) }}">Book</a>
+      </div>
+    {% else %}
+      <p class="muted">No doctors available in this department right now.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<form method="post" class="card">
+  <div class="card-head"><h2>Select your symptoms</h2><span class="muted small">Choose at least 2</span></div>
+  <div class="symptom-grid">
+    {% for key, text in symptoms %}
+      <label class="check"><input type="checkbox" name="symptoms" value="{{ key }}" {{ 'checked' if key in selected }}> {{ text }}</label>
+    {% endfor %}
+  </div>
+  <button class="btn" type="submit">Analyse symptoms</button>
+</form>
+
+<div class="card">
+  <h2>My previous checks</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Symptoms</th><th>Suggested</th><th>Confidence</th></tr></thead>
+    <tbody>
+      {% for h in history %}
+        <tr><td>{{ h.created_at|date }}</td><td class="small">{{ h.symptoms }}</td>
+            <td>{{ h.predicted_department }}</td><td>{{ h.confidence }}%</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No checks yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

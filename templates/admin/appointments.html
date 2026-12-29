@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set active_page = 'admin.appointments' %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Appointments</h1><p>Approve, reject or complete patient bookings.</p></div></div>
+
+<div class="filters">
+  <a class="btn btn-sm {{ '' if not status else 'btn-light' }}" href="{{ url_for('admin.appointments', q=keyword or None) }}">All</a>
+  {% for s in statuses %}
+    <a class="btn btn-sm {{ '' if status == s else 'btn-light' }}"
+       href="{{ url_for('admin.appointments', status=s, q=keyword or None) }}">{{ s|title }} ({{ counts.get(s, 0) }})</a>
+  {% endfor %}
+</div>
+<form class="card inline-form" method="get">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input name="q" value="{{ keyword }}" placeholder="Search by patient, doctor or reference number">
+  <button class="btn" type="submit">Search</button>
+</form>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Ref</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Reason</th><th>Status</th><th>Update</th></tr></thead>
+    <tbody>
+      {% for a in appointments %}
+      <tr>
+        <td class="nowrap"><b>{{ a.ref_no }}</b></td>
+        <td class="nowrap">{{ a.patient_name }}<br><span class="muted small">{{ a.patient_phone or '' }}</span></td>
+        <td>{{ a.doctor_name }}<br><span class="muted small">{{ a.department_name }}</span></td>
+        <td class="nowrap">{{ a.appt_date|date }}<br><span class="muted small">{{ a.time_slot }}</span></td>
+        <td class="small">{{ a.reason or '-' }}{% if a.admin_remarks %}<br><span class="muted">Note: {{ a.admin_remarks }}</span>{% endif %}</td>
+        <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+        <td>
+          {% if a.status in ['PENDING', 'APPROVED'] %}
+          <form method="post" action="{{ url_for('admin.appointment_status', appointment_id=a.appointment_id) }}" class="actions">
+            <input name="remarks" placeholder="Remarks" style="width:120px;padding:.3rem .5rem;font-size:.82rem">
+            {% if a.status == 'PENDING' %}
+              <button class="btn btn-sm" name="status" value="APPROVED">Approve</button>
+              <button class="btn btn-danger btn-sm" name="status" value="REJECTED">Reject</button>
+            {% else %}
+              <button class="btn btn-sm" name="status" value="COMPLETED">Complete</button>
+              <button class="btn btn-light btn-sm" name="status" value="CANCELLED">Cancel</button>
+            {% endif %}
+          </form>
+          {% else %}<span class="muted small">No action</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No appointments found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

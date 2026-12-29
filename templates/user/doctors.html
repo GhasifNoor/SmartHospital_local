@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set active_page = 'user.doctors' %}
+{% block title %}Find Doctors{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Find a Doctor</h1><p>Search by name, specialty or qualification.</p></div></div>
+
+<form class="card inline-form" method="get">
+  <input name="q" value="{{ keyword }}" placeholder="Search e.g. cardiology, FCPS, Ayesha">
+  <select name="department">
+    <option value="">All departments</option>
+    {% for d in departments %}
+      <option value="{{ d.department_id }}" {{ 'selected' if department_id == d.department_id }}>{{ d.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Search</button>
+  {% if keyword or department_id %}<a class="btn btn-light" href="{{ url_for('user.doctors') }}">Clear</a>{% endif %}
+</form>
+
+<p class="muted small">{{ doctors|length }} doctor(s) found</p>
+<div class="grid grid-3">
+  {% for d in doctors %}
+  <div class="card doctor-card">
+    <div class="doctor-top">
+      <div class="avatar">{{ d.full_name.replace('Dr. ', '')[:1] }}{{ d.full_name.split()[-1][:1] }}</div>
+      <div>
+        <h3>{{ d.full_name }}</h3>
+        <span class="tag">{{ d.department_name }}</span>
+      </div>
+    </div>
+    <p class="muted small" style="margin:0">{{ d.qualification }}</p>
+    <div class="doctor-meta">
+      <span>{{ d.experience_years }} yrs exp.</span>
+      <span>{{ d.consultation_fee|money }}</span>
+    </div>
+    <div class="actions" style="display:flex;gap:.5rem;margin-top:.4rem">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('user.doctor_detail', doctor_id=d.doctor_id) }}">View profile</a>
+      <a class="btn btn-sm" href="{{ url_for('user.book', doctor_id=d.doctor_id) }}">Book</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card empty">No doctors match your search.</div>
+  {% endfor %}
+</div>
+{% endblock %}

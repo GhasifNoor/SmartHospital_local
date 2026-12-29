@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set active_page = 'user.appointments' %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>My Appointments</h1><p>Track, filter and cancel your bookings.</p></div>
+  <a class="btn" href="{{ url_for('user.doctors') }}">+ New booking</a>
+</div>
+
+<div class="filters">
+  {% for s in [None, 'PENDING', 'APPROVED', 'COMPLETED', 'CANCELLED', 'REJECTED'] %}
+    <a class="btn btn-sm {{ '' if status == s else 'btn-light' }}"
+       href="{{ url_for('user.appointments', status=s) }}">{{ s|title if s else 'All' }}</a>
+  {% endfor %}
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr><th>Ref #</th><th>Date &amp; time</th><th>Doctor</th><th>Reason</th><th>Status</th><th>Remarks</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for a in appointments %}
+      <tr>
+        <td class="nowrap"><b>{{ a.ref_no }}</b></td>
+        <td class="nowrap">{{ a.appt_date|date }}<br><span class="muted small">{{ a.time_slot }}</span></td>
+        <td>{{ a.doctor_name }}<br><span class="muted small">{{ a.department_name }} · Room {{ a.room_no }}</span></td>
+        <td class="small">{{ a.reason or '-' }}</td>
+        <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+        <td class="small muted">{{ a.admin_remarks or '' }}</td>
+        <td>
+          {% if a.status in ['PENDING', 'APPROVED'] and a.appt_date.date() >= today %}
+          <form method="post" action="{{ url_for('user.cancel', appointment_id=a.appointment_id) }}"
+                data-confirm="Cancel appointment {{ a.ref_no }}?">
+            <button class="btn btn-danger btn-sm" type="submit">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No appointments found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

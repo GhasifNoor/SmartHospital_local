@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Hospital{% endblock %} | Smart Hospital</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('auth.index') }}">
+      <span class="brand-mark">+</span> Smart Hospital
+    </a>
+    <nav class="topnav">
+      {% if session.user_id %}
+        <span class="user-chip hide-sm">{{ session.name }} · {{ session.role|title }}</span>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('auth.index') }}">Home</a>
+        <a href="{{ url_for('auth.login') }}">Login</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% set ep = request.endpoint or '' %}
+  {% if session.user_id %}
+  <div class="layout">
+    <aside class="sidebar">
+      {% if session.role == 'PATIENT' %}
+        <div class="section-label">Patient</div>
+        {% set links = [
+          ('user.dashboard', 'Dashboard'),
+          ('user.doctors', 'Find Doctors'),
+          ('user.symptom_checker', 'AI Symptom Checker'),
+          ('user.appointments', 'My Appointments'),
+          ('user.feedback', 'Feedback'),
+          ('user.profile', 'My Profile')] %}
+      {% else %}
+        <div class="section-label">Administration</div>
+        {% set links = [
+          ('admin.dashboard', 'Dashboard'),
+          ('admin.appointments', 'Appointments'),
+          ('admin.patients', 'Patients'),
+          ('admin.doctors', 'Doctors'),
+          ('admin.departments', 'Departments'),
+          ('admin.feedback', 'Feedback'),
+          ('admin.reports', 'Reports'),
+          ('admin.logs', 'System Logs')] %}
+      {% endif %}
+      {# active_page is set by each page template (falls back to the current endpoint) #}
+      {% for endpoint, text in links if has_page(endpoint) %}
+        <a href="{{ url_for(endpoint) }}" class="{{ 'active' if (active_page or ep) == endpoint }}">{{ text }}</a>
+      {% endfor %}
+      <div class="section-label">General</div>
+      <a href="{{ url_for('auth.index') }}">Home Page</a>
+      <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </aside>
+    <main class="content">
+      {% include "_flash.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  <main class="content public">
+    {% include "_flash.html" %}
+    {% block public %}{% endblock %}
+  </main>
+  {% endif %}
+
+  <footer class="site-footer">Smart Hospital Appointment System · AI Lab Semester Project · SZABIST</footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

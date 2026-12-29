@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% set active_page = 'admin.dashboard' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Admin Dashboard</h1><p>Hospital activity at a glance.</p></div>
+  <a class="btn" href="{{ url_for('admin.appointments', status='PENDING') }}">Review pending ({{ stats.pending }})</a>
+</div>
+
+<div class="grid grid-3" style="margin-bottom:1.25rem">
+  <div class="card stat"><div class="value">{{ stats.patients }}</div><div class="label">Registered patients</div></div>
+  <div class="card stat"><div class="value">{{ stats.doctors }}</div><div class="label">Active doctors in {{ stats.departments }} departments</div></div>
+  <div class="card stat warn"><div class="value">{{ stats.pending }}</div><div class="label">Appointments awaiting approval</div></div>
+  <div class="card stat"><div class="value">{{ stats.today }}</div><div class="label">Approved visits today</div></div>
+  <div class="card stat"><div class="value">{{ stats.revenue|money }}</div><div class="label">Revenue from completed visits</div></div>
+  <div class="card stat"><div class="value">{{ by_status.get('COMPLETED', 0) }}</div><div class="label">Completed appointments</div></div>
+</div>
+
+<div class="grid grid-wide">
+  <div class="card table-wrap">
+    <div class="card-head"><h2>Latest bookings</h2><a class="small" href="{{ url_for('admin.appointments') }}">All appointments</a></div>
+    <table>
+      <thead><tr><th>Ref</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for a in recent %}
+        <tr><td class="nowrap">{{ a.ref_no }}</td><td>{{ a.patient_name }}</td>
+            <td>{{ a.doctor_name }}<br><span class="muted small">{{ a.department_name }}</span></td>
+            <td class="nowrap">{{ a.appt_date|date }}</td><td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Departments</h2><a class="small" href="{{ url_for('admin.reports') }}">Full report</a></div>
+    <table>
+      <thead><tr><th>Department</th><th>Doctors</th><th>Appointments</th><th>Pending</th></tr></thead>
+      <tbody>
+        {% for d in departments %}
+        <tr><td>{{ d.department_name }}</td><td>{{ d.doctors }}</td><td>{{ d.total_appointments }}</td><td>{{ d.pending }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

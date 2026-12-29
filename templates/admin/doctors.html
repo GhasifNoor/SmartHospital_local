@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set active_page = 'admin.doctors' %}
+{% block title %}Manage Doctors{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Manage Doctors</h1><p>{{ doctors|length }} doctor(s) on record</p></div>
+  <a class="btn" href="{{ url_for('admin.doctor_form') }}">+ Add doctor</a>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Doctor</th><th>Department</th><th>Experience</th><th>Fee</th><th>Room</th><th>Days/week</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in doctors %}
+      <tr>
+        <td><b>{{ d.full_name }}</b><br><span class="muted small">{{ d.qualification }}</span></td>
+        <td>{{ d.department_name }}</td>
+        <td>{{ d.experience_years }} yrs</td>
+        <td>{{ d.consultation_fee|money }}</td>
+        <td>{{ d.room_no or '-' }}</td>
+        <td>{{ d.days }}</td>
+        <td>{% if d.rating %}<span class="stars">&#9733;</span> {{ d.rating }}{% else %}<span class="muted">–</span>{% endif %}</td>
+        <td><span class="badge badge-{{ d.status }}">{{ d.status }}</span></td>
+        <td><div class="actions">
+          <a class="btn btn-outline btn-sm" href="{{ url_for('admin.doctor_form', doctor_id=d.doctor_id) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin.doctor_delete', doctor_id=d.doctor_id) }}"
+                data-confirm="Delete {{ d.full_name }}?">
+            <button class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

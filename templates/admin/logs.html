@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set active_page = 'admin.logs' %}
+{% block title %}System Logs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>System Logs</h1><p>Written automatically by database triggers (latest 100).</p></div></div>
+
+<div class="filters">
+  {% for t in [None, 'APPOINTMENTS', 'USERS', 'DOCTORS'] %}
+    <a class="btn btn-sm {{ '' if table == t else 'btn-light' }}" href="{{ url_for('admin.logs', table=t) }}">{{ t|title if t else 'All tables' }}</a>
+  {% endfor %}
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Time</th><th>Table</th><th>Action</th><th>Record</th><th>Details</th><th>Changed by</th></tr></thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td class="muted">{{ l.log_id }}</td>
+        <td class="small nowrap">{{ l.log_time|date('%d %b %Y %H:%M') }}</td>
+        <td>{{ l.table_name }}</td>
+        <td><span class="badge badge-{{ l.action }}">{{ l.action }}</span></td>
+        <td>{{ l.record_id }}</td>
+        <td class="small">{{ l.details }}</td>
+        <td class="small">{{ l.changed_by }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No log entries.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
